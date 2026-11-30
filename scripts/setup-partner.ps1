@@ -3,6 +3,7 @@
 param(
     [string]$DeviceId,
     [string]$FlutterSdk,
+    [ValidateSet('customer', 'restaurant', 'delivery')][string]$App = 'customer',
     [switch]$BackendOnly,
     [switch]$CheckOnly,
     [switch]$ReseedDemo
@@ -200,7 +201,7 @@ try {
         }
         Invoke-PartnerCommand $adb @('-s', $phone, 'reverse', "tcp:$port", "tcp:$port")
         Write-Host 'Building and opening waweigg. Keep USB connected and Docker running. Press Ctrl+C to end the Flutter session.'
-        Invoke-PartnerCommand $flutter @('run', '-d', $phone, "--dart-define=API_BASE_URL=$base")
+        Invoke-PartnerCommand $flutter @('run', '--flavor', $App, '-d', $phone, "--dart-define=API_BASE_URL=$base")
     } finally { Pop-Location }
 } catch {
     Write-Host "Setup stopped: $($_.Exception.Message)" -ForegroundColor Red

@@ -1,3 +1,4 @@
+param([ValidateSet('customer','restaurant','delivery')][string]$App = 'customer')
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $gatewayPort = 8080
@@ -114,7 +115,7 @@ try {
     Invoke-Checked $flutter @('analyze')
     Invoke-Checked $flutter @('test')
     Invoke-Checked $adb @('-s', $deviceId, 'reverse', "tcp:$gatewayPort", "tcp:$gatewayPort")
-    Invoke-Checked $flutter @('run', '-d', $deviceId, "--dart-define=API_BASE_URL=$backendUrl")
+    Invoke-Checked $flutter @('run', '--flavor', $App, '-d', $deviceId, "--dart-define=API_BASE_URL=$backendUrl")
 } finally {
     Pop-Location
 }

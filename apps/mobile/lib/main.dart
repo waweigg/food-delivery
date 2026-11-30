@@ -5,11 +5,14 @@ import 'api_client.dart';
 import 'brand.dart';
 import 'storefront.dart';
 import 'startup_screen.dart';
+import 'app_edition.dart';
+import 'identity_screen.dart';
 
 void main() => runApp(const FoodDeliveryApp());
 
 class FoodDeliveryApp extends StatefulWidget {
-  const FoodDeliveryApp({super.key, this.api, this.storage});
+  const FoodDeliveryApp({super.key, this.api, this.storage, this.edition});
+  final AppEdition? edition;
   final ApiClient? api;
   final FlutterSecureStorage? storage;
 
@@ -18,6 +21,7 @@ class FoodDeliveryApp extends StatefulWidget {
 }
 
 class _FoodDeliveryAppState extends State<FoodDeliveryApp> {
+  AppEdition get edition => widget.edition ?? AppEdition.current;
   static const themeKey = 'waweigg.appearance';
   late final storage =
       widget.storage ??
@@ -72,13 +76,15 @@ class _FoodDeliveryAppState extends State<FoodDeliveryApp> {
     mode: mode,
     onChanged: changeTheme,
     child: MaterialApp(
-      title: 'waweigg',
+      title: edition.title,
       debugShowCheckedModeBanner: false,
       theme: AppBrand.theme,
       darkTheme: AppBrand.darkTheme,
       themeMode: mode,
       home: ready && entranceFinished
-          ? Storefront(api: api)
+          ? (edition.isCustomer
+                ? Storefront(api: api)
+                : IdentityScreen(api: api, edition: edition))
           : StartupScreen(
               onFinished: () {
                 if (mounted && !entranceFinished) {

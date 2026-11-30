@@ -6,9 +6,11 @@ The brand spelling is **waweigg**. Screen branding and the animated startup use 
 
 ## Open each role
 
-- Customer: Pixel 8 → Account → sign in with the customer login. Explore → Malabar Biriyani House (Demo) → Add → View basket → Delivery address → Use Malappuram demo address → Review basket → Place test order → Make test payment. The example chicken dum biriyani costs ₹180 plus ₹30 delivery, total ₹210. All payments are simulated.
-- Restaurant: sign in with the restaurant login → My restaurants. The account owns all three sample restaurants. Manage menu or Open kitchen queue to accept a paid order, prepare it and mark ready.
-- Delivery: sign in with the delivery login → Driver centre → Go online. The driver is approved but initially offline. For emulator dispatch testing use a simulated location near latitude 11.074, longitude 76.0745. Keep the driver screen open; the existing freshness and foreground-only rules apply.
+Install the matching **customer**, **restaurant** or **delivery** app with `setup-partner.ps1 -App customer|restaurant|delivery` (choose one value). These are separate installed apps now; do not try restaurant/delivery logins in the customer app. See [app editions](app-editions.md).
+
+- Customer: customer app → Account → sign in with the customer login. Explore → Malabar Biriyani House (Demo) → Add → View basket → Delivery address → Use Malappuram demo address → Review basket → Place test order → Make test payment. The example chicken dum biriyani costs ₹180 plus ₹30 delivery, total ₹210. All payments are simulated.
+- Restaurant: restaurant app → sign in with the restaurant login → My restaurants. The account owns all three sample restaurants. Manage menu or Open kitchen queue to accept a paid order, prepare it and mark ready.
+- Delivery: delivery app → sign in with the delivery login → Driver centre → Go online. The driver is approved but initially offline. For emulator dispatch testing use a simulated location near latitude 11.074, longitude 76.0745. Keep the driver screen open; the existing freshness and foreground-only rules apply.
 - Admin: open http://localhost:8088/admin-ui/ on the laptop. Sign in with the admin login. The web workspace has overview, restaurant and driver reviews, dispatch/manual offers, delivery resolution, searchable order history/cancellation, full refund requests, payment reconciliation and ledger export, plus user access controls. Refunds require a rejected/expired restaurant ticket or failed delivery. Settlement allocation and payouts remain disabled until the funds rules are set. Admin sessions are memory-only and sign-in is required after refresh. Backend role checks protect every admin API; a customer cannot gain admin access by opening this URL.
 
 ## Credentials and fixtures

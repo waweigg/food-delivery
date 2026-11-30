@@ -28,15 +28,26 @@ The first run needs internet access and may take several minutes for Docker imag
 
 No emulator is needed. The script ignores emulators and stops if multiple physical phones are connected unless `-DeviceId` selects one. It does not install prerequisite applications, change system security settings, accept SDK licenses, open checkout or publish anything.
 
+## Choose which app to run
+
+The default is **waweigg** for customers. To install/open a partner app instead:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup-partner.ps1 -App restaurant
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup-partner.ps1 -App delivery
+```
+
+Run these one at a time, ending each Flutter session with Ctrl+C before the next. The three apps have separate installed names, IDs, sessions and settings. Use the correct account in each app; a different role is signed out. Admin uses the website. See [app editions and the light/dark color reference](app-editions.md).
+
 ## Logins and sample flow
 
 Open `.local/demo-credentials.json` locally in your editor. It contains separate generated passwords for:
 
 | Account | Email | Where to check |
 | --- | --- | --- |
-| Customer | customer@waweigg.test | Account → sign in → Explore → select Malappuram demo area → restaurant → add food → Basket |
-| Restaurant | restaurant@waweigg.test | Account → My restaurants → Manage menu / Open kitchen queue |
-| Delivery | delivery@waweigg.test | Account → Driver centre → offers, pickup and customer PIN completion |
+| Customer | customer@waweigg.test | Customer app → Account → sign in → Explore → select Malappuram demo area → restaurant → add food → Basket |
+| Restaurant | restaurant@waweigg.test | Restaurant app → sign in → My restaurants → Manage menu / Open kitchen queue |
+| Delivery | delivery@waweigg.test | Delivery app → sign in → Driver centre → offers, pickup and customer PIN completion |
 | Admin | admin@waweigg.test | Laptop browser → http://localhost:8088/admin-ui/ |
 
 The demo chicken biriyani is ₹180 plus ₹30 delivery (₹210 total). Restaurants, addresses, contact details and payments are test data. Driver availability uses the phone's actual GPS, with the existing 5 km dispatch radius near the Malappuram sample pickup locations. A physical phone elsewhere can inspect the UI but will not receive those nearby offers. Use an Android emulator's simulated Malappuram location for that dispatch scenario; the existing Pixel review workflow is separate from this physical-phone script. Never make a real delivery from sample data.

@@ -6,7 +6,8 @@ class AppBrand {
   // Darker UI accent keeps small text legible on white and peach surfaces.
   static const orange = Color(0xFFAA4D0E);
   static const ink = Color(0xFF202B36);
-  static const muted = Color(0xFF65717D);
+  // Also clears normal-text contrast on the peach partner header.
+  static const muted = Color(0xFF5F6B77);
   static const canvas = Color(0xFFFAF8F5);
   static const peach = Color(0xFFFFEBDD);
   static const pagePadding = 20.0;
@@ -226,9 +227,6 @@ class BrandTitle extends StatelessWidget {
   const BrandTitle(this.title, {super.key});
   final String title;
   @override
-  Widget build(BuildContext context) => Text(
-    title,
-    maxLines: 1,
-    overflow: TextOverflow.ellipsis,
-  );
+  Widget build(BuildContext context) =>
+      Text(title, maxLines: 1, overflow: TextOverflow.ellipsis);
 }

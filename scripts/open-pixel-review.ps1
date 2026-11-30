@@ -1,4 +1,5 @@
 # Open an already-installed development APK using the renderer verified on Pixel 8.
+param([ValidateSet('customer','restaurant','delivery')][string]$App = 'customer')
 $ErrorActionPreference = 'Stop'
 $adb = Join-Path $env:LOCALAPPDATA 'Android/Sdk/platform-tools/adb.exe'
 $devices = @(& $adb devices | Where-Object { $_ -match '^emulator-\d+\s+device\s*$' })
@@ -11,6 +12,8 @@ foreach ($line in Get-Content (Join-Path $PSScriptRoot '../.env')) {
 }
 & $adb -s $serial reverse "tcp:$port" "tcp:$port"
 if ($LASTEXITCODE -ne 0) { throw 'Could not forward the local gateway.' }
-& $adb -s $serial shell am force-stop com.example.food_delivery
-& $adb -s $serial shell am start -n com.example.food_delivery/.MainActivity --ez enable-software-rendering true --ez enable-impeller false
+$package = 'com.example.food_delivery'
+if ($App -ne 'customer') { $package += ".$App" }
+& $adb -s $serial shell am force-stop $package
+& $adb -s $serial shell am start -n "$package/com.example.food_delivery.MainActivity" --ez enable-software-rendering true --ez enable-impeller false
 if ($LASTEXITCODE -ne 0) { throw 'Could not launch the installed app.' }

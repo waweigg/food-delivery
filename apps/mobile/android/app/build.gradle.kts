@@ -36,6 +36,28 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
     }
+
+    flavorDimensions += "audience"
+    buildFeatures {
+        resValues = true
+    }
+    productFlavors {
+        create("customer") {
+            dimension = "audience"
+            // Preserve the existing customer installation and its local data.
+            resValue("string", "app_name", "waweigg")
+        }
+        create("restaurant") {
+            dimension = "audience"
+            applicationIdSuffix = ".restaurant"
+            resValue("string", "app_name", "waweigg Restaurant")
+        }
+        create("delivery") {
+            dimension = "audience"
+            applicationIdSuffix = ".delivery"
+            resValue("string", "app_name", "waweigg Delivery")
+        }
+    }
 }
 
 kotlin {

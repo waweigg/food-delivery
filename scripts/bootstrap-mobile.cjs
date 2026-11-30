@@ -12,7 +12,7 @@ if(result?.error) console.error(result.error.message);
 if(result?.status!==0) process.exit(1);
 const manifest=path.join(root,'android/app/src/main/AndroidManifest.xml');
 let xml=fs.readFileSync(manifest,'utf8');
-xml=xml.replace(/android:label="[^"]*"/, 'android:label="waweigg"');
+xml=xml.replace(/android:label="[^"]*"/, 'android:label="@string/app_name"');
 if(!xml.includes('android.permission.INTERNET')) xml=xml.replace('<application','<uses-permission android:name="android.permission.INTERNET"/>\n    <application');
 fs.writeFileSync(manifest,xml);
 for(const permission of ['ACCESS_COARSE_LOCATION','ACCESS_FINE_LOCATION']) {

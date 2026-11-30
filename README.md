@@ -1,6 +1,6 @@
 # waweigg - food delivery
 
-Customer, restaurant and delivery experiences use the Flutter Android/iOS app. The admin workspace uses a browser. The backend runs as separate identity, restaurants, orders, payments and drivers services with PostgreSQL, Docker Compose and Kubernetes manifests.
+Customer, restaurant and delivery experiences now have three separately installed Flutter Android/iOS apps with matching-account login. The admin workspace uses a browser. The backend runs as separate identity, restaurants, orders, payments and drivers services with PostgreSQL, Docker Compose and Kubernetes manifests.
 
 ## Partners: run on your Android phone
 
@@ -11,6 +11,8 @@ git clone https://github.com/waweigg/food-delivery.git
 cd food-delivery
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup-partner.ps1
 ```
+
+The command defaults to the customer app. Add `-App restaurant` or `-App delivery` to install/run the other apps; all three can coexist on a phone. See [app editions and partner color references](docs/app-editions.md).
 
 After cloning, the final command handles local configuration, service startup, first-run demo accounts, USB forwarding and launching the app. It preserves existing configuration and data on later runs. No original developer paths or Pixel emulator are required.
 

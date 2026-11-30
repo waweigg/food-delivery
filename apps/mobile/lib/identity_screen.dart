@@ -8,6 +8,7 @@ import 'account_settings.dart';
 import 'restaurant_screens.dart';
 import 'brand.dart';
 import 'partner_widgets.dart';
+import 'app_edition.dart';
 
 enum AuthMode { signIn, signUp, recover, reset }
 
@@ -18,8 +19,10 @@ class IdentityScreen extends StatefulWidget {
     this.returnAfterLogin = false,
     this.active = true,
     this.onBrowse,
+    this.edition = AppEdition.customer,
   });
   final ApiClient api;
+  final AppEdition edition;
   final VoidCallback? onBrowse;
   final bool returnAfterLogin, active;
   @override
@@ -130,6 +133,12 @@ class _IdentityScreenState extends State<IdentityScreen>
     final revision = widget.api.sessionEnded.value;
     final data = await widget.api.request('/dashboard');
     if (mounted && revision == widget.api.sessionEnded.value) {
+      if (data['user']?['role'] != widget.edition.role) {
+        await widget.api.signOut();
+        throw ApiException(
+          'This account belongs to a different app. Sign in with a ${widget.edition.name} account in ${widget.edition.title}.',
+        );
+      }
       setState(() => dashboard = Map<String, dynamic>.from(data as Map));
     }
   }
@@ -228,7 +237,7 @@ class _IdentityScreenState extends State<IdentityScreen>
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const BrandTitle('waweigg'),
+      title: BrandTitle(widget.edition.title),
       actions: [
         IconButton(
           onPressed: busy ? null : openSettings,
@@ -304,13 +313,17 @@ class _IdentityScreenState extends State<IdentityScreen>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Your cravings.\nYour waweigg.',
+                  widget.edition.isCustomer
+                      ? 'Your cravings.\nYour waweigg.'
+                      : widget.edition.title,
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
                 const SizedBox(height: 6),
-                const Text(
-                  'A little joy, just for you.',
-                  style: TextStyle(fontSize: 12),
+                Text(
+                  widget.edition.isCustomer
+                      ? 'A little joy, just for you.'
+                      : 'Your dedicated partner workspace.',
+                  style: const TextStyle(fontSize: 12),
                 ),
               ],
             ),
@@ -320,14 +333,20 @@ class _IdentityScreenState extends State<IdentityScreen>
     ),
     const SizedBox(height: 26),
     Text(switch (mode) {
-      AuthMode.signIn => 'Welcome back',
+      AuthMode.signIn =>
+        widget.edition.isCustomer
+            ? 'Welcome back'
+            : '${widget.edition == AppEdition.restaurant ? 'Restaurant' : 'Delivery partner'} sign in',
       AuthMode.signUp => 'Create your account',
       AuthMode.recover => 'Recover your account',
       AuthMode.reset => 'Set a new password',
     }, style: Theme.of(context).textTheme.headlineMedium),
     const SizedBox(height: 8),
     Text(switch (mode) {
-      AuthMode.signIn => 'Sign in to manage your account and restaurants.',
+      AuthMode.signIn =>
+        widget.edition.isCustomer
+            ? 'Sign in to order and manage your account.'
+            : 'Use your approved partner account. Customers use the waweigg customer app.',
       AuthMode.signUp => 'Your next favourite starts here.',
       AuthMode.recover => 'We’ll help you get back to your account.',
       AuthMode.reset => 'Choose a password you haven’t used before.',
@@ -399,10 +418,11 @@ class _IdentityScreenState extends State<IdentityScreen>
       }),
     ),
     if (mode == AuthMode.signIn) ...[
-      TextButton(
-        onPressed: busy ? null : () => changeMode(AuthMode.signUp),
-        child: const Text('Create a customer account'),
-      ),
+      if (widget.edition.isCustomer)
+        TextButton(
+          onPressed: busy ? null : () => changeMode(AuthMode.signUp),
+          child: const Text('Create a customer account'),
+        ),
       TextButton(
         onPressed: busy ? null : () => changeMode(AuthMode.recover),
         child: const Text('Forgot password?'),
@@ -505,7 +525,7 @@ class _IdentityScreenState extends State<IdentityScreen>
         const SizedBox(height: 12),
         Text('Welcome, ${user['name']}'),
       ],
-      if (role == 'CUSTOMER' || role == 'DRIVER')
+      if (role == 'DRIVER')
         OutlinedButton(
           onPressed: () => Navigator.push(
             context,
@@ -518,7 +538,7 @@ class _IdentityScreenState extends State<IdentityScreen>
           onPressed: busy ? null : widget.onBrowse,
           child: const Text('Browse restaurants'),
         ),
-      if (role == 'CUSTOMER' || role == 'RESTAURANT')
+      if (role == 'RESTAURANT')
         OutlinedButton(
           onPressed: busy ? null : () => restaurants(RestaurantView.mine),
           child: const Text('My restaurants'),
