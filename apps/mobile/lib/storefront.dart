@@ -9,6 +9,7 @@ import 'brand.dart';
 import 'identity_screen.dart';
 import 'menu_screens.dart';
 import 'shopping_state.dart';
+import 'floating_menu_bar.dart';
 
 class Storefront extends StatefulWidget {
   const Storefront({super.key, required this.api});
@@ -136,6 +137,7 @@ class _StorefrontState extends State<Storefront> {
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: shopping,
     builder: (context, _) => Scaffold(
+      extendBody: true,
       body: IndexedStack(
         index: tab,
         children: [
@@ -154,34 +156,10 @@ class _StorefrontState extends State<Storefront> {
           ),
         ],
       ),
-      bottomNavigationBar: NavigationBar(
+      bottomNavigationBar: FloatingMenuBar(
         selectedIndex: tab,
-        onDestinationSelected: (value) => setState(() => tab = value),
-        destinations: [
-          const NavigationDestination(
-            icon: Icon(Icons.explore_outlined),
-            selectedIcon: Icon(Icons.explore),
-            label: 'Explore',
-          ),
-          const NavigationDestination(
-            icon: Icon(Icons.favorite_border),
-            selectedIcon: Icon(Icons.favorite),
-            label: 'Saved',
-          ),
-          NavigationDestination(
-            icon: Badge(
-              isLabelVisible: shopping.count > 0,
-              label: Text('${shopping.count}'),
-              child: const Icon(Icons.shopping_bag_outlined),
-            ),
-            label: 'Basket',
-          ),
-          const NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            selectedIcon: Icon(Icons.person),
-            label: 'Account',
-          ),
-        ],
+        onSelected: (value) => setState(() => tab = value),
+        basketCount: shopping.count,
       ),
     ),
   );
