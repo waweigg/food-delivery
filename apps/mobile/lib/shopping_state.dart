@@ -9,6 +9,13 @@ class BasketLine {
   int get total => (item['priceMinor'] as int) * quantity;
 }
 class ShoppingState extends ChangeNotifier {
+  // A rejected account must not erase the guest draft that led to signup.
+  // This flag controls local draft retention only, never server authorization.
+  bool authenticatingCheckout = false;
+  void finishCheckoutAuthentication({required bool refresh}) {
+    authenticatingCheckout = false;
+    if (refresh) notifyListeners();
+  }
   String? _intent, _key;
   String checkoutKey(String intent) {
     if (_intent != intent || _key == null) {

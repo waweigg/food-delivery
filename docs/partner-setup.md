@@ -45,7 +45,7 @@ Open `.local/demo-credentials.json` locally in your editor. It contains separate
 
 | Account | Email | Where to check |
 | --- | --- | --- |
-| Customer | customer@waweigg.test | Customer app → Account → sign in → Explore → select Malappuram demo area → restaurant → add food → Basket |
+| Customer | customer@waweigg.test | Customer app → choose Malappuram demo area → browse / View location → add food → Basket → Continue to order → sign up or sign in |
 | Restaurant | restaurant@waweigg.test | Restaurant app → sign in → My restaurants → Manage menu / Open kitchen queue |
 | Delivery | delivery@waweigg.test | Delivery app → sign in → Driver centre → offers, pickup and customer PIN completion |
 | Admin | admin@waweigg.test | Laptop browser → http://localhost:8088/admin-ui/ |

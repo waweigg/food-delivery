@@ -21,9 +21,11 @@ class IdentityScreen extends StatefulWidget {
     this.active = true,
     this.onBrowse,
     this.edition = AppEdition.customer,
+    this.initialMode = AuthMode.signIn,
   });
   final ApiClient api;
   final AppEdition edition;
+  final AuthMode initialMode;
   final VoidCallback? onBrowse;
   final bool returnAfterLogin, active;
   @override
@@ -47,6 +49,7 @@ class _IdentityScreenState extends State<IdentityScreen>
   @override
   void initState() {
     super.initState();
+    mode = widget.edition.isCustomer ? widget.initialMode : AuthMode.signIn;
     WidgetsBinding.instance.addObserver(this);
     widget.api.sessionEnded.addListener(sessionEnded);
     if (widget.api.signedIn) run(refresh);
@@ -301,6 +304,14 @@ class _IdentityScreenState extends State<IdentityScreen>
     ),
   );
   List<Widget> authForm() => [
+    if (widget.returnAfterLogin) ...[
+      const PartnerNote(
+        message:
+            'Browse freely. Create an account or sign in to continue to your order review. Your basket and selected location will be kept.',
+        icon: Icons.shopping_bag_outlined,
+      ),
+      const SizedBox(height: 8),
+    ],
     Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -431,7 +442,11 @@ class _IdentityScreenState extends State<IdentityScreen>
     ] else
       TextButton(
         onPressed: busy ? null : () => changeMode(AuthMode.signIn),
-        child: const Text('Back to sign in'),
+        child: Text(
+          mode == AuthMode.signUp
+              ? 'Already have an account? Sign in'
+              : 'Back to sign in',
+        ),
       ),
     if (mode == AuthMode.recover)
       TextButton(

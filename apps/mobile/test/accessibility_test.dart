@@ -73,7 +73,7 @@ void main() {
         await tester.pumpAndSettle();
         final checkout = find.widgetWithText(
           FilledButton,
-          'Sign in to place a test order',
+          'Create account to order',
         );
         await tester.dragUntilVisible(
           checkout.hitTestable(),

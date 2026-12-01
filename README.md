@@ -24,6 +24,8 @@ To start only the backend, without a phone or Flutter:
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup-partner.ps1 -BackendOnly
 ```
 
+Customers can browse delivery locations, public business locations and menus without login, then sign up or log in when continuing to an order. Their draft basket is retained through checkout authentication. See [the customer guest workflow](docs/customer-guest-workflow.md).
+
 ## Local testing scope
 
 The sample Malappuram restaurants, menu prices, addresses, payments and payouts are development fixtures. The customer app filters restaurants by delivery location. The app includes restaurant fulfillment, driver dispatch, pickup and PIN-confirmed completion; local settlement, verification, recovery and pilot controls are documented separately. Hosting, production payment/payout accounts, store publication and iOS device verification remain separate work. Setup does not enable a paused checkout or change pilot controls.

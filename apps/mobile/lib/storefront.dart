@@ -11,6 +11,7 @@ import 'identity_screen.dart';
 import 'menu_screens.dart';
 import 'shopping_state.dart';
 import 'floating_menu_bar.dart';
+import 'checkout_auth.dart';
 
 class Storefront extends StatefulWidget {
   const Storefront({super.key, required this.api});
@@ -49,6 +50,7 @@ class _StorefrontState extends State<Storefront> {
   }
 
   void clearAccountData() {
+    if (shopping.authenticatingCheckout) return;
     shopping.favourites.clear();
     shopping.clear();
     shopping.setDelivery({});
@@ -220,7 +222,7 @@ class _StorefrontState extends State<Storefront> {
                 icon: Icons.location_on_outlined,
                 title: 'Good food starts with your location',
                 message:
-                    'Select where you want delivery. We’ll show only restaurants within your delivery area.',
+                    'Choose your location to browse nearby restaurants and menus. No account needed until you order.',
                 action: FilledButton(
                   onPressed: chooseLocation,
                   child: const Text('Select location'),
@@ -482,6 +484,43 @@ class RestaurantTile extends StatelessWidget {
                           color: theme.colorScheme.primary,
                         ),
                       ],
+                    ),
+                    const SizedBox(height: 8),
+                    TextButton.icon(
+                      onPressed: () => showModalBottomSheet<void>(
+                        context: context,
+                        showDragHandle: true,
+                        useSafeArea: true,
+                        builder: (sheetContext) => SingleChildScrollView(
+                          padding: AppBrand.pageInsets(sheetContext),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                restaurant['name'] as String,
+                                style: theme.textTheme.titleLarge,
+                              ),
+                              const SizedBox(height: 16),
+                              Text(restaurant['address'] as String),
+                              if (restaurant['latitude'] is num &&
+                                  restaurant['longitude'] is num) ...[
+                                const SizedBox(height: 12),
+                                Text(
+                                  'Pickup coordinates: ${(restaurant['latitude'] as num).toStringAsFixed(5)}, ${(restaurant['longitude'] as num).toStringAsFixed(5)}',
+                                ),
+                              ],
+                              const SizedBox(height: 20),
+                              TextButton(
+                                onPressed: () => Navigator.pop(sheetContext),
+                                child: const Text('Close location'),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      icon: const Icon(Icons.location_on_outlined),
+                      label: const Text('View location'),
                     ),
                   ],
                 ),
@@ -750,15 +789,27 @@ class BasketScreen extends StatelessWidget {
             ),
             const SizedBox(height: 24),
             FilledButton(
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute<void>(
-                  builder: (_) => shopping.restaurantId == 'local-sample'
-                      ? OrderReview(shopping: shopping)
-                      : QuoteReview(api: api, shopping: shopping),
-                ),
+              onPressed: () async {
+                final preview = shopping.restaurantId == 'local-sample';
+                if (!preview &&
+                    !await authenticateForCheckout(context, api, shopping)) {
+                  return;
+                }
+                if (!context.mounted) return;
+                await Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (_) => preview
+                        ? OrderReview(shopping: shopping)
+                        : QuoteReview(api: api, shopping: shopping),
+                  ),
+                );
+              },
+              child: Text(
+                api.signedIn || shopping.restaurantId == 'local-sample'
+                    ? 'Review basket'
+                    : 'Continue to order',
               ),
-              child: const Text('Review basket'),
             ),
             TextButton(
               onPressed: shopping.clear,
@@ -905,14 +956,12 @@ class _QuoteReviewState extends State<QuoteReview> {
   Future<void> place() async {
     if (busy || quote == null) return;
     if (!widget.api.signedIn) {
-      await Navigator.push<bool>(
+      final authenticated = await authenticateForCheckout(
         context,
-        MaterialPageRoute(
-          builder: (_) =>
-              IdentityScreen(api: widget.api, returnAfterLogin: true),
-        ),
+        widget.api,
+        widget.shopping,
       );
-      if (mounted) setState(() {});
+      if (mounted && authenticated) await refresh();
       return;
     }
     final cart = widget.shopping;
@@ -1097,7 +1146,7 @@ class _QuoteReviewState extends State<QuoteReview> {
               child: Text(
                 widget.api.signedIn
                     ? 'Place test order'
-                    : 'Sign in to place a test order',
+                    : 'Create account to order',
               ),
             ),
           ],
