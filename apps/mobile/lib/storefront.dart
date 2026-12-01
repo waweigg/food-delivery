@@ -1,3 +1,4 @@
+import 'app_surface.dart';
 import 'restaurant_cover.dart';
 import 'location_picker.dart';
 import 'payment_screen.dart';
@@ -136,7 +137,7 @@ class _StorefrontState extends State<Storefront> {
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: shopping,
-    builder: (context, _) => Scaffold(
+    builder: (context, _) => AppScaffold(
       extendBody: true,
       body: IndexedStack(
         index: tab,
@@ -624,7 +625,7 @@ class BasketScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: shopping,
-    builder: (context, _) => Scaffold(
+    builder: (context, _) => AppScaffold(
       appBar: AppBar(
         automaticallyImplyLeading: !embedded,
         title: const Text('Your basket'),
@@ -774,7 +775,7 @@ class OrderReview extends StatelessWidget {
   const OrderReview({super.key, required this.shopping});
   final ShoppingState shopping;
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => AppScaffold(
     appBar: AppBar(title: const Text('Order review')),
     body: ListView(
       padding: const EdgeInsets.all(24),
@@ -985,7 +986,7 @@ class _QuoteReviewState extends State<QuoteReview> {
     final confirmed = receipt;
     if (confirmed != null) {
       final details = confirmed['quote'];
-      return Scaffold(
+      return AppScaffold(
         appBar: AppBar(title: const Text('Test order placed')),
         body: ListView(
           padding: AppBrand.pageInsets(context),
@@ -1036,7 +1037,7 @@ class _QuoteReviewState extends State<QuoteReview> {
       );
     }
     final q = quote;
-    return Scaffold(
+    return AppScaffold(
       appBar: AppBar(title: const Text('Order review')),
       body: ListView(
         padding: AppBrand.pageInsets(context),

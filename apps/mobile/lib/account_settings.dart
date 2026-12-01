@@ -1,3 +1,4 @@
+import 'app_surface.dart';
 import 'package:flutter/material.dart';
 
 import 'api_client.dart';
@@ -56,8 +57,9 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final appearance = AppearanceSettings.of(context);
+    final glow = GlowSettings.of(context);
     final user = account;
-    return Scaffold(
+    return AppScaffold(
       appBar: AppBar(title: const Text('Settings')),
       body: ListView(
         padding: AppBrand.pageInsets(context),
@@ -82,6 +84,43 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
               onChanged: (value) {
                 if (value != null) appearance.onChanged(value);
               },
+            ),
+          ],
+          if (glow != null) ...[
+            const SizedBox(height: 20),
+            DropdownButtonFormField<GlowAccent>(
+              initialValue: glow.accent,
+              decoration: const InputDecoration(
+                labelText: 'Edge glow',
+                prefixIcon: Icon(Icons.flare_outlined),
+              ),
+              items: [
+                for (final accent in GlowAccent.values)
+                  DropdownMenuItem(
+                    value: accent,
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 14,
+                          height: 14,
+                          decoration: BoxDecoration(
+                            color: accent.top,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Text(accent.label),
+                      ],
+                    ),
+                  ),
+              ],
+              onChanged: (value) {
+                if (value != null) glow.onChanged(value);
+              },
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Soft color at the screen edges. Buttons stay black in light mode and white in dark mode.',
             ),
           ],
           if (user != null) ...[
@@ -231,7 +270,7 @@ class _AccountEditScreenState extends State<AccountEditScreen> {
   );
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => AppScaffold(
     appBar: AppBar(
       title: Text(editingProfile ? 'Edit profile' : 'Change password'),
     ),

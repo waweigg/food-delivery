@@ -1,15 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 /// Shared typography, colors and spacing.
 class AppBrand {
-  static const blue = Color(0xFF2484CC);
-  // Darker UI accent keeps small text legible on white and peach surfaces.
-  static const orange = Color(0xFFAA4D0E);
-  static const ink = Color(0xFF202B36);
-  // Also clears normal-text contrast on the peach partner header.
-  static const muted = Color(0xFF5F6B77);
-  static const canvas = Color(0xFFFAF8F5);
-  static const peach = Color(0xFFFFEBDD);
+  static const ink = Colors.black;
+  static const muted = Color(0xFF575757);
+  static const canvas = Colors.white;
   static const pagePadding = 20.0;
   static EdgeInsets pageInsets(
     BuildContext context, {
@@ -32,30 +28,51 @@ class AppBrand {
 
   static ThemeData buildTheme(Brightness brightness) {
     final dark = brightness == Brightness.dark;
-    final foreground = dark ? const Color(0xFFF5EEE8) : ink;
-    final neutral = dark ? const Color(0xFFCFC0B4) : muted;
-    final background = dark ? const Color(0xFF171312) : canvas;
-    final surface = dark ? const Color(0xFF241E1B) : Colors.white;
-    final accent = dark ? const Color(0xFFFFB68A) : orange;
-    final tint = dark ? const Color(0xFF442C22) : peach;
-    final outline = dark ? const Color(0xFF68574F) : const Color(0xFFE1E5E8);
+    final foreground = dark ? Colors.white : ink;
+    final neutral = dark ? const Color(0xFFB5B5B5) : muted;
+    final background = dark ? Colors.black : canvas;
+    final surface = dark ? const Color(0xFF141414) : Colors.white;
+    final accent = dark ? Colors.white : Colors.black;
+    final onAccent = dark ? Colors.black : Colors.white;
+    final tint = dark ? const Color(0xFF242424) : const Color(0xFFEDEDED);
+    final outline = dark ? const Color(0xFF484848) : const Color(0xFFD5D5D5);
     return ThemeData(
       colorScheme:
           ColorScheme.fromSeed(
-            seedColor: orange,
+            seedColor: Colors.grey,
             brightness: brightness,
           ).copyWith(
             primary: accent,
-            secondary: dark ? const Color(0xFF9ECDFA) : blue,
+            secondary: accent,
+            onSecondary: onAccent,
+            secondaryContainer: tint,
+            onSecondaryContainer: foreground,
+            tertiary: accent,
+            onTertiary: onAccent,
+            tertiaryContainer: tint,
+            onTertiaryContainer: foreground,
             surface: surface,
             onSurface: foreground,
             onSurfaceVariant: neutral,
-            onPrimary: dark ? const Color(0xFF40200C) : Colors.white,
+            onPrimary: onAccent,
             primaryContainer: tint,
+            onPrimaryContainer: foreground,
+            surfaceTint: Colors.transparent,
+            surfaceContainerHighest: tint,
+            surfaceContainerHigh: surface,
+            surfaceContainer: surface,
+            surfaceContainerLow: surface,
+            surfaceContainerLowest: background,
+            outline: outline,
+            outlineVariant: outline,
           ),
       scaffoldBackgroundColor: background,
       appBarTheme: AppBarTheme(
-        backgroundColor: background,
+        backgroundColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
+        systemOverlayStyle: dark
+            ? SystemUiOverlayStyle.light
+            : SystemUiOverlayStyle.dark,
         foregroundColor: foreground,
         centerTitle: false,
         elevation: 0,
@@ -113,6 +130,8 @@ class AppBrand {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
+          backgroundColor: accent,
+          foregroundColor: onAccent,
           minimumSize: const Size(48, 52),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
@@ -122,6 +141,9 @@ class AppBrand {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
+          backgroundColor: accent,
+          foregroundColor: onAccent,
+          side: BorderSide(color: accent),
           minimumSize: const Size(48, 48),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
@@ -134,7 +156,7 @@ class AppBrand {
         margin: const EdgeInsets.symmetric(vertical: 7),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(22),
-          side: BorderSide(color: dark ? outline : const Color(0xFFEEEAE5)),
+          side: BorderSide(color: outline),
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
@@ -146,10 +168,7 @@ class AppBrand {
           const TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
         ),
       ),
-      dividerTheme: DividerThemeData(
-        color: dark ? outline : const Color(0xFFECE9E4),
-        space: 28,
-      ),
+      dividerTheme: DividerThemeData(color: outline, space: 28),
       useMaterial3: true,
     );
   }

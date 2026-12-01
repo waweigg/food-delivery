@@ -1,3 +1,4 @@
+import 'app_surface.dart';
 import 'driver_screen.dart';
 import 'dispatch_screen.dart';
 import 'kitchen_screen.dart';
@@ -235,7 +236,7 @@ class _IdentityScreenState extends State<IdentityScreen>
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => AppScaffold(
     appBar: AppBar(
       title: BrandTitle(widget.edition.title),
       actions: [

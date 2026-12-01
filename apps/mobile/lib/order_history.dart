@@ -1,3 +1,4 @@
+import 'app_surface.dart';
 import 'delivery_tracking.dart';
 import 'payment_screen.dart';
 import 'package:flutter/material.dart';
@@ -20,7 +21,7 @@ class _OrderHistoryState extends State<OrderHistory> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => AppScaffold(
     appBar: AppBar(title: const Text('My test orders')),
     body: FutureBuilder<dynamic>(
       future: orders,

@@ -28,6 +28,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup-partner.ps1 
 
 The sample Malappuram restaurants, menu prices, addresses, payments and payouts are development fixtures. The customer app filters restaurants by delivery location. The app includes restaurant fulfillment, driver dispatch, pickup and PIN-confirmed completion; local settlement, verification, recovery and pilot controls are documented separately. Hosting, production payment/payout accounts, store publication and iOS device verification remain separate work. Setup does not enable a paused checkout or change pilot controls.
 
+The current [Monochrome Glow theme](docs/brand/monochrome-glow.md) uses black/white buttons and backgrounds with Burgundy, Blue, Red or Yellow edge accents in Settings.
+
 The latest customer and partner UI uses text branding, an animated text startup, food covers, light/dark settings and responsive spacing. Android/iOS native projects are already tracked; partner setup does not regenerate or overwrite them. Internal `com.example` IDs still need owned release identifiers before distribution.
 
 ## Development references

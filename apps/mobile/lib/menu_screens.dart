@@ -1,3 +1,4 @@
+import 'app_surface.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'api_client.dart';
@@ -321,7 +322,7 @@ class _MenuScreenState extends State<MenuScreen> {
                 )
                 .length,
       );
-      return Scaffold(
+      return AppScaffold(
         appBar: AppBar(
           title: const Text('Explore the menu'),
           actions: [
@@ -634,7 +635,7 @@ class _MenuScreenState extends State<MenuScreen> {
   @override
   Widget build(BuildContext context) => !widget.manage
       ? customerMenu()
-      : Scaffold(
+      : AppScaffold(
           appBar: AppBar(
             title: BrandTitle(widget.manage ? 'Manage menu' : 'Menu'),
             actions: [
@@ -967,7 +968,7 @@ class _MenuItemEditorState extends State<MenuItemEditor> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => AppScaffold(
     appBar: AppBar(
       title: BrandTitle(
         widget.item == null ? 'Add menu item' : 'Edit menu item',

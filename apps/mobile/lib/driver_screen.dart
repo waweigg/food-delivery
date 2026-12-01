@@ -1,3 +1,4 @@
+import 'app_surface.dart';
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
@@ -264,7 +265,7 @@ class _DriverState extends State<DriverScreen> with WidgetsBindingObserver {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => AppScaffold(
     appBar: AppBar(
       title: BrandTitle(
         widget.admin ? 'Driver approvals' : 'Drive with waweigg',

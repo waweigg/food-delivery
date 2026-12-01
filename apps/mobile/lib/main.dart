@@ -7,6 +7,7 @@ import 'storefront.dart';
 import 'startup_screen.dart';
 import 'app_edition.dart';
 import 'identity_screen.dart';
+import 'app_surface.dart';
 
 void main() => runApp(const FoodDeliveryApp());
 
@@ -23,6 +24,7 @@ class FoodDeliveryApp extends StatefulWidget {
 class _FoodDeliveryAppState extends State<FoodDeliveryApp> {
   AppEdition get edition => widget.edition ?? AppEdition.current;
   static const themeKey = 'waweigg.appearance';
+  static const glowKey = 'waweigg.edgeGlow';
   late final storage =
       widget.storage ??
       (widget.api == null
@@ -34,6 +36,7 @@ class _FoodDeliveryAppState extends State<FoodDeliveryApp> {
           : null);
   late final api = widget.api ?? ApiClient(storage: storage);
   ThemeMode mode = ThemeMode.system;
+  GlowAccent glow = GlowAccent.burgundy;
   bool ready = false;
   bool entranceFinished = false;
   Future<void> preferenceWrite = Future.value();
@@ -48,8 +51,12 @@ class _FoodDeliveryAppState extends State<FoodDeliveryApp> {
     final Future<String?> readTheme =
         storage?.read(key: themeKey).catchError((Object _) => null) ??
         Future.value(null);
+    final Future<String?> readGlow =
+        storage?.read(key: glowKey).catchError((Object _) => null) ??
+        Future.value(null);
     await api.restoreSession();
     final saved = await readTheme;
+    final savedGlow = await readGlow;
     if (!mounted) return;
     setState(() {
       mode = ThemeMode.values.firstWhere(
@@ -57,6 +64,10 @@ class _FoodDeliveryAppState extends State<FoodDeliveryApp> {
         orElse: () => ThemeMode.system,
       );
       ready = true;
+      glow = GlowAccent.values.firstWhere(
+        (value) => value.name == savedGlow,
+        orElse: () => GlowAccent.burgundy,
+      );
     });
   }
 
@@ -71,27 +82,40 @@ class _FoodDeliveryAppState extends State<FoodDeliveryApp> {
     });
   }
 
+  void changeGlow(GlowAccent value) {
+    setState(() => glow = value);
+    preferenceWrite = preferenceWrite.then((_) async {
+      try {
+        await storage?.write(key: glowKey, value: value.name);
+      } catch (_) {}
+    });
+  }
+
   @override
   Widget build(BuildContext context) => AppearanceSettings(
     mode: mode,
     onChanged: changeTheme,
-    child: MaterialApp(
-      title: edition.title,
-      debugShowCheckedModeBanner: false,
-      theme: AppBrand.theme,
-      darkTheme: AppBrand.darkTheme,
-      themeMode: mode,
-      home: ready && entranceFinished
-          ? (edition.isCustomer
-                ? Storefront(api: api)
-                : IdentityScreen(api: api, edition: edition))
-          : StartupScreen(
-              onFinished: () {
-                if (mounted && !entranceFinished) {
-                  setState(() => entranceFinished = true);
-                }
-              },
-            ),
+    child: GlowSettings(
+      accent: glow,
+      onChanged: changeGlow,
+      child: MaterialApp(
+        title: edition.title,
+        debugShowCheckedModeBanner: false,
+        theme: AppBrand.theme,
+        darkTheme: AppBrand.darkTheme,
+        themeMode: mode,
+        home: ready && entranceFinished
+            ? (edition.isCustomer
+                  ? Storefront(api: api)
+                  : IdentityScreen(api: api, edition: edition))
+            : StartupScreen(
+                onFinished: () {
+                  if (mounted && !entranceFinished) {
+                    setState(() => entranceFinished = true);
+                  }
+                },
+              ),
+      ),
     ),
   );
 }

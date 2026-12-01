@@ -1,3 +1,4 @@
+import 'app_surface.dart';
 import 'package:flutter/material.dart';
 
 /// A finite entrance animation while the saved session and appearance load.
@@ -8,7 +9,7 @@ class StartupScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final reducedMotion = MediaQuery.disableAnimationsOf(context);
-    return Scaffold(
+    return AppScaffold(
       body: SafeArea(
         child: Center(
           child: Padding(

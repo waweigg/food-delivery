@@ -1,3 +1,4 @@
+import 'app_surface.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'api_client.dart';
@@ -42,7 +43,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
     final a=attempt;
     final status=a?['status'];
     final local=a?['provider']=='local-test';
-    return Scaffold(appBar:AppBar(title:const Text('Test payment')),body:ListView(padding:AppBrand.pageInsets(context),children:[
+    return AppScaffold(appBar:AppBar(title:const Text('Test payment')),body:ListView(padding:AppBrand.pageInsets(context),children:[
       if(a!=null)...[
         Text(local?'Local payment simulator':'Stripe test checkout',style:Theme.of(context).textTheme.titleLarge),
         const SizedBox(height:12),Text('INR ${priceText(a['amountMinor'] as int)}',style:Theme.of(context).textTheme.headlineLarge),

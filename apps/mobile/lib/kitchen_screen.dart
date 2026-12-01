@@ -1,3 +1,4 @@
+import 'app_surface.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'api_client.dart';
@@ -141,7 +142,7 @@ class _KitchenState extends State<KitchenScreen> {
   @override
   Widget build(BuildContext context) {
     final t = ticket;
-    return Scaffold(
+    return AppScaffold(
       appBar: AppBar(
         title: Text(
           widget.recovery

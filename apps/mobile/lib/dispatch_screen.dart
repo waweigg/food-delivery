@@ -1,3 +1,4 @@
+import 'app_surface.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'api_client.dart';
@@ -46,7 +47,7 @@ class _DispatchState extends State<DispatchScreen> {
     } catch (e) { if (mounted) { setState(() { error = e.toString(); }); } }
   }
   @override
-  Widget build(BuildContext context) => Scaffold(appBar: AppBar(title: const Text('Dispatch operations'), actions: [IconButton(onPressed: busy ? null : load, icon: const Icon(Icons.refresh))]), body: ListView(padding: const EdgeInsets.all(20), children: [
+  Widget build(BuildContext context) => AppScaffold(appBar: AppBar(title: const Text('Dispatch operations'), actions: [IconButton(onPressed: busy ? null : load, icon: const Icon(Icons.refresh))]), body: ListView(padding: const EdgeInsets.all(20), children: [
     if (busy) const LinearProgressIndicator(),
     if (error != null) Text(error!),
     const Text('Dispatch alerts appear here. If no driver is available, contact the customer and restaurant. Agree a wait or escalate cancellation and refund review; never promise an automatic refund.'),

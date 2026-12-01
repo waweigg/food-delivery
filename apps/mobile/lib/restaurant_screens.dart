@@ -1,3 +1,4 @@
+import 'app_surface.dart';
 import 'kitchen_screen.dart';
 import 'package:flutter/material.dart';
 import 'api_client.dart';
@@ -131,7 +132,7 @@ class _RestaurantScreenState extends State<RestaurantScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => AppScaffold(
     appBar: AppBar(
       title: BrandTitle(switch (widget.view) {
         RestaurantView.catalog => 'Restaurants',
@@ -474,7 +475,7 @@ class _RestaurantEditorState extends State<RestaurantEditor> {
     ),
   );
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => AppScaffold(
     appBar: AppBar(
       title: BrandTitle(
         widget.restaurant == null ? 'Register restaurant' : 'Edit restaurant',
@@ -703,7 +704,7 @@ class _RestaurantReviewState extends State<RestaurantReview> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => AppScaffold(
     appBar: AppBar(
       title: const BrandTitle('Review restaurant'),
       actions: [

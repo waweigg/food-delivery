@@ -1,3 +1,4 @@
+import 'app_surface.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'api_client.dart';
@@ -68,7 +69,7 @@ class _DeliveryTrackingState extends State<DeliveryTracking> {
   Widget build(BuildContext context) {
     final tracking = delivery?['tracking'] as Map?;
     final stale = error != null || tracking?['stale'] != false;
-    return Scaffold(
+    return AppScaffold(
       appBar: AppBar(
         title: const Text('Your delivery'),
         actions: [
