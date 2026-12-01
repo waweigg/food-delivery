@@ -38,7 +38,7 @@ for (const palette of Object.values(palettes)) {
   }
 }
 // Exercise every partner-reference control without a network or browser dependency.
-const elements = {'theme-data': {textContent: paletteJson}, previews: {innerHTML: ''}};
+const elements = {'theme-data': {textContent: paletteJson}, previews: {innerHTML: ''}, 'board-download': {href: ''}};
 const buttons = (attribute, values) => values.map(value => ({dataset: {[attribute]: value},
   addEventListener(_, handler) { this.click = handler; }, setAttribute(key, val) { this[key] = val; }}));
 const paletteButtons = buttons('palette', Object.keys(palettes)), roleButtons = buttons('role', flavors);
@@ -49,9 +49,19 @@ for (const palette of paletteButtons) {
   palette.click();
   for (const role of roleButtons) {
     role.click();
+    assert.equal(elements['board-download'].href, `previews/${palette.dataset.palette}-${role.dataset.role}.png`);
     assert(elements.previews.innerHTML.includes(`${palettes[palette.dataset.palette].name} / light`));
     assert(elements.previews.innerHTML.includes(`${palettes[palette.dataset.palette].name} / dark`));
     assert(elements.previews.innerHTML.includes({customer:'View basket',restaurant:'Ready for pickup',delivery:'Confirm pickup'}[role.dataset.role]));
   }
 }
-console.log('App configurations, all palette contrast pairs and all 9 reference interactions passed.');
+for (const palette of Object.keys(palettes)) {
+  assert(html.includes(`data-palette="${palette}"`));
+  for (const role of flavors) {
+    const png = readFileSync(new URL(`../../docs/brand/previews/${palette}-${role}.png`, import.meta.url));
+    assert.equal(png.subarray(1,4).toString(), 'PNG');
+    assert.equal(png.readUInt32BE(16), 1200);
+    assert.equal(png.readUInt32BE(20), 1300);
+  }
+}
+console.log(`App configurations, PNG exports, all palette contrast pairs and all ${Object.keys(palettes).length * flavors.length} reference interactions passed.`);

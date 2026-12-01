@@ -54,13 +54,16 @@ No microservices, databases, payment environments or admin controls are duplicat
 
 Open [the interactive light/dark color reference](brand/color-reference.html) locally in a browser. Download the file from GitHub first; GitHub's code view does not execute its preview. It works offline and can be printed to PDF. Choose customer, restaurant or delivery to compare the same palette across roles. These are design examples with sample content, not app screenshots or a connected order flow.
 
-**Ember** is the implemented theme in all three apps. **Lagoon** and **Indigo** are proposals only; selecting them in the reference does not change the mobile apps.
+**Ember** is the implemented theme in all three apps. **Lagoon**, **Indigo**, **Coral**, **Cobalt** and **Saffron** are proposals only; selecting them in the reference does not change the mobile apps. The [PNG comparison boards](brand/previews/) show light/dark pairs for all six palettes across customer, restaurant and delivery. They are design reference artwork rather than running-app screenshots.
 
 | Direction | Light primary / dark primary | Light background / dark background | Character |
 | --- | --- | --- | --- |
 | Ember (current) | `#AA4D0E` / `#FFB68A` | `#FAF8F5` / `#171312` | Warm orange, cream and charcoal |
 | Lagoon (proposal) | `#087568` / `#81DBC5` | `#F4FAF8` / `#101C19` | Deep teal, mint and forest |
 | Indigo (proposal) | `#5145CD` / `#BDB4FF` | `#F7F7FC` / `#171522` | Rich indigo, lavender and ink |
+| Coral (proposal) | `#AD3353` / `#FFA9C0` | `#FFF7F7` / `#211318` | Berry coral, blush and plum |
+| Cobalt (proposal) | `#2459B8` / `#A4C8FF` | `#F5F8FF` / `#101924` | Royal blue, sky and midnight |
+| Saffron (proposal) | `#875600` / `#F4CF7B` | `#FFFAF0` / `#1D180E` | Golden ochre, vanilla and espresso |
 
 ### Ember tokens used by the apps
 
