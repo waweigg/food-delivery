@@ -61,13 +61,16 @@ void main() {
       }
       await signIn(tester);
       expect(
-        find.text('Driver centre'),
+        find.text('Online status'),
         edition == AppEdition.delivery ? findsOneWidget : findsNothing,
       );
       expect(
-        find.text('My restaurants'),
+        find.text('Manage menu'),
         edition == AppEdition.restaurant ? findsOneWidget : findsNothing,
       );
+      expect(find.text('My restaurants'), findsNothing);
+      expect(find.text('Driver centre'), findsNothing);
+      await tester.pumpWidget(const SizedBox.shrink());
     });
   }
 }

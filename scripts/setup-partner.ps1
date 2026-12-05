@@ -168,15 +168,23 @@ try {
 
     $credentials = Join-Path $root '.local/demo-credentials.json'
     $pending = Join-Path $root '.local/partner-seed-pending'
-    if (!(Test-Path -LiteralPath $credentials) -or (Test-Path -LiteralPath $pending) -or $ReseedDemo) {
+    $upgradeRestaurants = $false
+    if (Test-Path -LiteralPath $credentials) {
+        $savedAccounts = Get-Content -LiteralPath $credentials -Raw | ConvertFrom-Json
+        $upgradeRestaurants = [int]$savedAccounts.restaurantAccountsVersion -lt 1 -or !$savedAccounts.restaurantCoconut.id -or !$savedAccounts.restaurantChaya.id
+    }
+    $resetFixtures = !(Test-Path -LiteralPath $credentials) -or (Test-Path -LiteralPath $pending) -or $ReseedDemo
+    if ($resetFixtures -or $upgradeRestaurants) {
         New-Item -ItemType Directory -Path (Join-Path $root '.local') -Force | Out-Null
-        Set-Content -LiteralPath $pending -Value 'Local demo setup in progress'
+        if ($resetFixtures) { Set-Content -LiteralPath $pending -Value 'Local demo setup in progress' }
         $previousBase = $env:DEMO_BASE_URL
         try {
             $env:DEMO_BASE_URL = $base
-            Invoke-PartnerCommand node @('scripts/seed-malappuram-demo.mjs')
+            $seedArguments = @('scripts/seed-malappuram-demo.mjs')
+            if (!$resetFixtures) { $seedArguments += '--restaurant-accounts-only' }
+            Invoke-PartnerCommand node $seedArguments
         } finally { $env:DEMO_BASE_URL = $previousBase }
-        Remove-Item -LiteralPath $pending
+        if ($resetFixtures) { Remove-Item -LiteralPath $pending }
     } else { Write-Host 'Preserved existing demo accounts, menus and driver state. Use -ReseedDemo only to refresh the sample fixtures.' }
 
     Write-Host "Admin: $base/admin-ui/"

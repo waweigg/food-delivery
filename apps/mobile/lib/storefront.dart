@@ -12,6 +12,7 @@ import 'menu_screens.dart';
 import 'shopping_state.dart';
 import 'floating_menu_bar.dart';
 import 'checkout_auth.dart';
+import 'customer_header.dart';
 
 class Storefront extends StatefulWidget {
   const Storefront({super.key, required this.api});
@@ -188,33 +189,10 @@ class _StorefrontState extends State<Storefront> {
         child: ListView(
           padding: AppBrand.pageInsets(context, top: 12),
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'waweigg',
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                ),
-                IconButton(
-                  onPressed: () => setState(() => tab = 3),
-                  icon: const Icon(Icons.person_outline),
-                  tooltip: 'Your account',
-                ),
-              ],
-            ),
-            const SizedBox(height: 18),
-            Card(
-              child: ListTile(
-                leading: Icon(
-                  Icons.location_on_outlined,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-                title: const Text('Delivering to'),
-                subtitle: Text(title),
-                trailing: const Icon(Icons.keyboard_arrow_down),
-                onTap: chooseLocation,
-              ),
+            CustomerHeader(
+              location: title,
+              onLocation: chooseLocation,
+              onAccount: () => setState(() => tab = 3),
             ),
             const SizedBox(height: 20),
             if (!hasLocation)
@@ -289,6 +267,13 @@ class _StorefrontState extends State<Storefront> {
                   decoration: const InputDecoration(
                     hintText: 'Search nearby restaurants',
                     prefixIcon: Icon(Icons.search),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(28)),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(28)),
+                      borderSide: BorderSide(color: Color(0xFF777777)),
+                    ),
                   ),
                 ),
               const SizedBox(height: 16),
@@ -413,9 +398,23 @@ class RestaurantTile extends StatelessWidget {
     final theme = Theme.of(context);
     final id = restaurant['id'] as String;
     final local = id.startsWith('mlp-demo-');
+    final distance = restaurant['distanceMetres'];
+    final distanceLabel = distance is num && distance.isFinite && distance >= 0
+        ? distance < 1000
+              ? '${distance.round()} m away'
+              : '${(distance / 1000).toStringAsFixed(1)} km away'
+        : null;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.only(bottom: 20),
       child: Card(
+        margin: EdgeInsets.zero,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+          side: BorderSide(
+            color: theme.colorScheme.outline.withValues(alpha: .55),
+          ),
+        ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
@@ -424,30 +423,46 @@ class RestaurantTile extends StatelessWidget {
             children: [
               Stack(
                 children: [
-                  RestaurantCover(restaurantId: id),
+                  RestaurantCover(restaurantId: id, height: 200),
+                  Positioned(
+                    left: 12,
+                    right: 72,
+                    bottom: 12,
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: StatusPill(
+                        restaurant['isOpen'] == true
+                            ? 'Open now'
+                            : 'Currently closed',
+                        positive: restaurant['isOpen'] == true,
+                      ),
+                    ),
+                  ),
                   Positioned(
                     top: 12,
                     right: 12,
                     child: IconButton.filled(
                       style: IconButton.styleFrom(
+                        minimumSize: const Size(48, 48),
                         backgroundColor: theme.colorScheme.surface,
                         foregroundColor: saved
                             ? theme.colorScheme.primary
                             : theme.colorScheme.onSurface,
                       ),
                       onPressed: onSave,
+                      isSelected: saved,
                       tooltip: saved ? 'Unsave restaurant' : 'Save restaurant',
                       icon: Icon(
                         saved
-                            ? Icons.favorite_rounded
-                            : Icons.favorite_border_rounded,
+                            ? Icons.bookmark_rounded
+                            : Icons.bookmark_border_rounded,
                       ),
                     ),
                   ),
                 ],
               ),
               Padding(
-                padding: const EdgeInsets.all(18),
+                padding: const EdgeInsets.all(20),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -464,63 +479,74 @@ class RestaurantTile extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(height: 16),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: StatusPill(
-                              restaurant['isOpen'] == true
-                                  ? 'Open now'
-                                  : 'Currently closed',
-                              positive: restaurant['isOpen'] == true,
+                    if (distanceLabel != null) ...[
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.near_me_outlined,
+                            size: 18,
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              distanceLabel,
+                              style: theme.textTheme.labelLarge,
                             ),
                           ),
+                        ],
+                      ),
+                    ],
+                    const SizedBox(height: 18),
+                    Wrap(
+                      spacing: 12,
+                      runSpacing: 8,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        FilledButton.icon(
+                          onPressed: onTap,
+                          icon: const Icon(Icons.restaurant_menu_rounded),
+                          label: const Text('View menu'),
                         ),
-                        const SizedBox(width: 12),
-                        Icon(
-                          Icons.arrow_forward_rounded,
-                          color: theme.colorScheme.primary,
+                        TextButton.icon(
+                          onPressed: () => showModalBottomSheet<void>(
+                            context: context,
+                            showDragHandle: true,
+                            useSafeArea: true,
+                            builder: (sheetContext) => SingleChildScrollView(
+                              padding: AppBrand.pageInsets(sheetContext),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    restaurant['name'] as String,
+                                    style: theme.textTheme.titleLarge,
+                                  ),
+                                  const SizedBox(height: 16),
+                                  Text(restaurant['address'] as String),
+                                  if (restaurant['latitude'] is num &&
+                                      restaurant['longitude'] is num) ...[
+                                    const SizedBox(height: 12),
+                                    Text(
+                                      'Pickup coordinates: ${(restaurant['latitude'] as num).toStringAsFixed(5)}, ${(restaurant['longitude'] as num).toStringAsFixed(5)}',
+                                    ),
+                                  ],
+                                  const SizedBox(height: 20),
+                                  TextButton(
+                                    onPressed: () =>
+                                        Navigator.pop(sheetContext),
+                                    child: const Text('Close location'),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          icon: const Icon(Icons.location_on_outlined),
+                          label: const Text('View location'),
                         ),
                       ],
-                    ),
-                    const SizedBox(height: 8),
-                    TextButton.icon(
-                      onPressed: () => showModalBottomSheet<void>(
-                        context: context,
-                        showDragHandle: true,
-                        useSafeArea: true,
-                        builder: (sheetContext) => SingleChildScrollView(
-                          padding: AppBrand.pageInsets(sheetContext),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                restaurant['name'] as String,
-                                style: theme.textTheme.titleLarge,
-                              ),
-                              const SizedBox(height: 16),
-                              Text(restaurant['address'] as String),
-                              if (restaurant['latitude'] is num &&
-                                  restaurant['longitude'] is num) ...[
-                                const SizedBox(height: 12),
-                                Text(
-                                  'Pickup coordinates: ${(restaurant['latitude'] as num).toStringAsFixed(5)}, ${(restaurant['longitude'] as num).toStringAsFixed(5)}',
-                                ),
-                              ],
-                              const SizedBox(height: 20),
-                              TextButton(
-                                onPressed: () => Navigator.pop(sheetContext),
-                                child: const Text('Close location'),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      icon: const Icon(Icons.location_on_outlined),
-                      label: const Text('View location'),
                     ),
                   ],
                 ),

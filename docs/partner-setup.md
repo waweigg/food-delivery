@@ -46,8 +46,10 @@ Open `.local/demo-credentials.json` locally in your editor. It contains separate
 | Account | Email | Where to check |
 | --- | --- | --- |
 | Customer | customer@waweigg.test | Customer app → choose Malappuram demo area → browse / View location → add food → Basket → Continue to order → sign up or sign in |
-| Restaurant | restaurant@waweigg.test | Restaurant app → sign in → My restaurants → Manage menu / Open kitchen queue |
-| Delivery | delivery@waweigg.test | Delivery app → sign in → Driver centre → offers, pickup and customer PIN completion |
+| Malabar Biriyani House | restaurant@waweigg.test | Restaurant app → sign in → own dashboard with live orders, Manage menu and Restaurant profile |
+| Coconut & Curry | coconut@waweigg.test | Restaurant app → sign in → its own restaurant workspace |
+| Chaya Corner | chaya@waweigg.test | Restaurant app → sign in → its own restaurant workspace |
+| Delivery | delivery@waweigg.test | Delivery app → sign in → own dashboard with online status, Order offers and Active deliveries → pickup and customer PIN completion |
 | Admin | admin@waweigg.test | Laptop browser → http://localhost:8088/admin-ui/ |
 
 The demo chicken biriyani is ₹180 plus ₹30 delivery (₹210 total). Restaurants, addresses, contact details and payments are test data. Driver availability uses the phone's actual GPS, with the existing 5 km dispatch radius near the Malappuram sample pickup locations. A physical phone elsewhere can inspect the UI but will not receive those nearby offers. Use an Android emulator's simulated Malappuram location for that dispatch scenario; the existing Pixel review workflow is separate from this physical-phone script. Never make a real delivery from sample data.
@@ -74,7 +76,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup-partner.ps1 
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup-partner.ps1 -BackendOnly -ReseedDemo
 ```
 
-Normal repeats preserve `.env`, accounts, menus and driver state. `-ReseedDemo` intentionally resets the sample restaurant/menu fixtures and the demo driver's approval/offline state. It does not reset unknown account passwords. An interrupted first seed is retried on the next run using its local pending marker. Preserve `.local/demo-credentials.json`; deleting it does not delete accounts and prevents the script from recovering their generated passwords. Do not copy your original developer's `.env`, `.local`, SDK folders or absolute paths.
+Normal repeats preserve `.env`, accounts, menus and driver state. Existing laptops with the old shared restaurant login receive a one-time account upgrade: the three sample restaurants get separate owners without resetting menus, orders, restaurant settings or driver state. Sign in again in the restaurant app after this upgrade. Each owner can manage only its own assigned sample restaurant. `-ReseedDemo` intentionally resets the sample restaurant/menu fixtures and the demo driver's approval/offline state. It does not reset unknown account passwords. An interrupted first seed is retried on the next run using its local pending marker. Preserve `.local/demo-credentials.json`; deleting it does not delete accounts and prevents the script from recovering their generated passwords. Do not copy your original developer's `.env`, `.local`, SDK folders or absolute paths.
 
 To stop the local services without deleting their data:
 

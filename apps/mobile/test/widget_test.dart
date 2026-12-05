@@ -4,6 +4,20 @@ import 'package:food_delivery/main.dart';
 import 'package:food_delivery/api_client.dart';
 import 'package:food_delivery/app_edition.dart';
 
+const restaurantFixture = <String, dynamic>{
+  'id': 'test-restaurant',
+  'name': 'Test restaurant',
+  'address': 'Sample pickup address',
+  'latitude': 11.074,
+  'longitude': 76.0745,
+  'timezone': 'Asia/Kolkata',
+  'hours': <dynamic>[],
+  'status': 'APPROVED',
+  'active': true,
+  'temporaryClosedUntil': null,
+  'version': 1,
+};
+
 class FakeApi extends ApiClient {
   FakeApi(this.role);
   final String role;
@@ -24,6 +38,19 @@ class FakeApi extends ApiClient {
       };
     }
     if (path == '/api/auth/sign-out') loggedOut = true;
+    if (path == '/restaurant-onboarding/mine') return [restaurantFixture];
+    if (path.startsWith('/orders/kitchen/')) return <dynamic>[];
+    if (path == '/driver/me') {
+      return {
+        'user_id': 'u1',
+        'name': 'Test driver',
+        'vehicle': 'TEST-TAXI',
+        'status': 'APPROVED',
+        'eligible': false,
+        'online': false,
+      };
+    }
+    if (path == '/driver/offers') return <dynamic>[];
     if (path.startsWith('/catalog/restaurants')) {
       return <dynamic>[];
     }
@@ -68,8 +95,11 @@ void main() {
         find.text('Manage users'),
         role == 'ADMIN' ? findsOneWidget : findsNothing,
       );
-      await tester.ensureVisible(find.text('Sign out'));
-      await tester.tap(find.text('Sign out'));
+      final signOut = role != 'CUSTOMER'
+          ? find.byTooltip('Sign out')
+          : find.text('Sign out');
+      await tester.ensureVisible(signOut);
+      await tester.tap(signOut);
       await tester.pumpAndSettle();
       expect(api.loggedOut, isTrue);
       expect(find.text('Sign in'), findsOneWidget);

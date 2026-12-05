@@ -22,11 +22,19 @@ class KitchenScreen extends StatefulWidget {
     required this.path,
     this.orderId,
     this.recovery = false,
+    this.title,
+    this.header,
+    this.actions = const [],
+    this.onOpenOrder,
   });
   final ApiClient api;
   final String path;
   final String? orderId;
   final bool recovery;
+  final String? title;
+  final Widget? header;
+  final List<Widget> actions;
+  final Future<void> Function(String orderId)? onOpenOrder;
   @override
   State<KitchenScreen> createState() => _KitchenState();
 }
@@ -145,13 +153,17 @@ class _KitchenState extends State<KitchenScreen> {
     return AppScaffold(
       appBar: AppBar(
         title: Text(
-          widget.recovery
-              ? 'Payment recovery'
-              : widget.orderId == null
-              ? 'Kitchen queue'
-              : 'Order details',
+          widget.title ??
+              (widget.recovery
+                  ? 'Payment recovery'
+                  : widget.orderId == null
+                  ? 'Kitchen queue'
+                  : 'Order details'),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
         ),
         actions: [
+          ...widget.actions,
           IconButton(
             onPressed: busy ? null : load,
             tooltip: 'Refresh kitchen',
@@ -165,18 +177,23 @@ class _KitchenState extends State<KitchenScreen> {
           if (!loaded && busy) const LinearProgressIndicator(),
           if (error != null) Text(error!),
           if (widget.orderId == null) ...[
-            PartnerHero(
-              eyebrow: widget.recovery ? 'Payment operations' : 'Live kitchen',
-              title: widget.recovery
-                  ? 'Keep every payment in order.'
-                  : 'Every order, made with care.',
-              message: widget.recovery
-                  ? 'Review payments that need attention.'
-                  : 'Accept, prepare and hand over. Your paid orders update automatically.',
-              icon: widget.recovery
-                  ? Icons.receipt_long_outlined
-                  : Icons.soup_kitchen_outlined,
-            ),
+            if (widget.header != null)
+              widget.header!
+            else
+              PartnerHero(
+                eyebrow: widget.recovery
+                    ? 'Payment operations'
+                    : 'Live kitchen',
+                title: widget.recovery
+                    ? 'Keep every payment in order.'
+                    : 'Every order, made with care.',
+                message: widget.recovery
+                    ? 'Review payments that need attention.'
+                    : 'Accept, prepare and hand over. Your paid orders update automatically.',
+                icon: widget.recovery
+                    ? Icons.receipt_long_outlined
+                    : Icons.soup_kitchen_outlined,
+              ),
             PartnerSection(
               title: widget.recovery ? 'Pending reviews' : 'Order queue',
               subtitle: widget.recovery
@@ -206,16 +223,20 @@ class _KitchenState extends State<KitchenScreen> {
                   onTap: widget.recovery
                       ? null
                       : () async {
-                          await Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => KitchenScreen(
-                                api: widget.api,
-                                path: widget.path,
-                                orderId: r['order_id'],
+                          if (widget.onOpenOrder != null) {
+                            await widget.onOpenOrder!(r['order_id'] as String);
+                          } else {
+                            await Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => KitchenScreen(
+                                  api: widget.api,
+                                  path: widget.path,
+                                  orderId: r['order_id'],
+                                ),
                               ),
-                            ),
-                          );
+                            );
+                          }
                           if (mounted) await load();
                         },
                   child: Padding(

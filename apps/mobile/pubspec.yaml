@@ -20,11 +20,10 @@ flutter:
   default-flavor: customer
   uses-material-design: true
   assets:
-    - assets/branding/logo.png
     - assets/food/
 
 flutter_launcher_icons:
   android: true
   ios: true
-  image_path: assets/branding/logo.png
+  image_path: assets/branding/wordmark.png
   remove_alpha_ios: true

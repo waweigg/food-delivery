@@ -2,6 +2,8 @@
 
 The customer app opens into discovery after the text startup. Signup is not a launch prerequisite.
 
+The customer listing follows the supplied visual reference with the **waweigg** name in text, a compact delivery-location header, glowing light/dark surfaces and rounded food-photo cards. Availability and distance come from the restaurant service. Bookmark controls save a restaurant for this visit; View menu and View location are separate actions. Existing location coverage checks and checkout authentication still govern browsing and orders.
+
 1. Choose a delivery location manually or use the existing optional location permission flow.
 2. Browse the approved nearby catalog, search/filter listings, open menus and see prices without an account. **View location** opens the business's public address and available pickup coordinates.
 3. Build a draft basket and enter a delivery address locally.

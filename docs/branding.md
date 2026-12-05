@@ -1,11 +1,11 @@
 # Project branding
 
-The user-supplied wawwieg.PNG is the project logo. Its unchanged source is stored at `apps/mobile/assets/branding/logo.png` (SHA-256: 0347fdc544445775637da95c85a873182eb5e563be7a50be24f2950ab34d283e).
+Use **waweigg** in lowercase text throughout the customer, restaurant and delivery apps and the admin website. Do not display the earlier blue/orange logo or a brand symbol. Functional icons, restaurant food photos and account controls remain part of the interface.
 
-Use BrandLogo and BrandTitle from lib/brand.dart on mobile screens. Sign-in, registration, recovery, role dashboards, restaurant catalog, profile forms and admin review now share this asset. The theme uses blue and orange inspired by the artwork. Keep the artwork's original colors and aspect ratio; do not redraw the symbol or infer a business name from the filename.
+The customer header uses theme-aware text. The shared startup screen animates only the name and respects reduced motion. Android's native startup has no logo; the iOS launch screen displays the name as text. Light and dark mode retain their monochrome surfaces, contrasting buttons and configurable edge glow.
 
-The user confirmed the exact brand name **waweigg** on November 11, 2026. Use that lowercase spelling for app display names, headings, accessibility labels, the admin website and payment descriptions. Existing internal application IDs and persistent Docker volumes are retained. Functional icons such as refresh, add and delete remain standard controls.
+Android and iOS require raster launcher icons. These contain only the white **waweigg** name on black, generated from `apps/mobile/assets/branding/wordmark.svg` into `wordmark.png`. All three app editions share this text-only asset and keep their existing display names and application IDs.
 
-After generating Android/iOS hosts, run `flutter pub get` and `dart run flutter_launcher_icons` from apps/mobile to generate launcher assets. CI includes this step. Android icons and the native app have been installed on Pixel 8. iOS device verification remains pending. The supplied artwork is portrait; review square/masked launcher icons before release. In-app rendering preserves the full portrait artwork.
+To regenerate the source PNG, use `node scripts/render-brand-wordmark.cjs` with `@resvg/resvg-js` available, or pass the module's path as the first argument and a font file as the second. The committed PNG is ready to use without a rendering dependency. Then run `dart run flutter_launcher_icons` in `apps/mobile` to refresh the Android/iOS assets. CI and local setup already run that icon-generation step.
 
-The earlier interactive chat mockup is a historical Day 2 preview, not the native source or a live app build. Its visual state is not automatically synchronized with project edits.
+The earlier interactive chat mockup and color reference boards are historical previews, not live app builds. Their visual state is not automatically synchronized with project edits.

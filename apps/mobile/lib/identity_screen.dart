@@ -10,6 +10,7 @@ import 'restaurant_screens.dart';
 import 'brand.dart';
 import 'partner_widgets.dart';
 import 'app_edition.dart';
+import 'restaurant_dashboard.dart';
 
 enum AuthMode { signIn, signUp, recover, reset }
 
@@ -45,6 +46,7 @@ class _IdentityScreenState extends State<IdentityScreen>
   bool showPassword = false;
   String? message;
   Map<String, dynamic>? dashboard;
+  int dashboardRevision = 0;
   List<dynamic>? adminUsers;
   @override
   void initState() {
@@ -143,7 +145,10 @@ class _IdentityScreenState extends State<IdentityScreen>
           'This account belongs to a different app. Sign in with a ${widget.edition.name} account in ${widget.edition.title}.',
         );
       }
-      setState(() => dashboard = Map<String, dynamic>.from(data as Map));
+      setState(() {
+        dashboard = Map<String, dynamic>.from(data as Map);
+        dashboardRevision++;
+      });
     }
   }
 
@@ -239,70 +244,93 @@ class _IdentityScreenState extends State<IdentityScreen>
   }
 
   @override
-  Widget build(BuildContext context) => AppScaffold(
-    appBar: AppBar(
-      title: BrandTitle(widget.edition.title),
-      actions: [
-        IconButton(
-          onPressed: busy ? null : openSettings,
-          icon: const Icon(Icons.settings_outlined),
-          tooltip: 'Settings',
-        ),
-      ],
-    ),
-    body: SafeArea(
-      child: Align(
-        // Workspaces start at the top; authentication stays vertically balanced.
-        alignment: dashboard == null ? Alignment.center : Alignment.topCenter,
-        child: SingleChildScrollView(
-          padding: dashboard == null
-              ? const EdgeInsets.all(24)
-              : AppBrand.pageInsets(context),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 500),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (dashboard != null)
-                  ...dashboardView().expand(
-                    (child) => [child, const SizedBox(height: 10)],
-                  )
-                else if (widget.api.signedIn) ...[
-                  if (!busy)
-                    OutlinedButton(
-                      onPressed: () => run(refresh),
-                      child: const Text('Retry loading account'),
+  Widget build(BuildContext context) {
+    if (dashboard != null && widget.edition == AppEdition.delivery) {
+      return DriverScreen(
+        key: ValueKey(dashboard!['user']['id']),
+        api: widget.api,
+        dashboard: true,
+        accountBusy: busy,
+        onSettings: openSettings,
+        onSignOut: signOut,
+      );
+    }
+    if (dashboard != null && widget.edition == AppEdition.restaurant) {
+      return RestaurantDashboard(
+        key: ValueKey(dashboard!['user']['id']),
+        api: widget.api,
+        revision: dashboardRevision,
+        busy: busy,
+        onSettings: openSettings,
+        onSignOut: signOut,
+      );
+    }
+    return AppScaffold(
+      appBar: AppBar(
+        title: BrandTitle(widget.edition.title),
+        actions: [
+          IconButton(
+            onPressed: busy ? null : openSettings,
+            icon: const Icon(Icons.settings_outlined),
+            tooltip: 'Settings',
+          ),
+        ],
+      ),
+      body: SafeArea(
+        child: Align(
+          // Workspaces start at the top; authentication stays vertically balanced.
+          alignment: dashboard == null ? Alignment.center : Alignment.topCenter,
+          child: SingleChildScrollView(
+            padding: dashboard == null
+                ? const EdgeInsets.all(24)
+                : AppBrand.pageInsets(context),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 500),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (dashboard != null)
+                    ...dashboardView().expand(
+                      (child) => [child, const SizedBox(height: 10)],
+                    )
+                  else if (widget.api.signedIn) ...[
+                    if (!busy)
+                      OutlinedButton(
+                        onPressed: () => run(refresh),
+                        child: const Text('Retry loading account'),
+                      ),
+                    if (!busy)
+                      TextButton(
+                        onPressed: signOut,
+                        child: const Text('Sign out'),
+                      ),
+                  ] else
+                    ...authForm(),
+                  if (busy)
+                    const Padding(
+                      padding: EdgeInsets.all(16),
+                      child: LinearProgressIndicator(),
                     ),
-                  if (!busy)
-                    TextButton(
-                      onPressed: signOut,
-                      child: const Text('Sign out'),
+                  if (message != null)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      child: Semantics(liveRegion: true, child: Text(message!)),
                     ),
-                ] else
-                  ...authForm(),
-                if (busy)
-                  const Padding(
-                    padding: EdgeInsets.all(16),
-                    child: LinearProgressIndicator(),
+                  const SizedBox(height: 20),
+                  const Text(
+                    'Made for your everyday cravings.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 12),
                   ),
-                if (message != null)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    child: Semantics(liveRegion: true, child: Text(message!)),
-                  ),
-                const SizedBox(height: 20),
-                const Text(
-                  'Made for your everyday cravings.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 12),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
+
   List<Widget> authForm() => [
     if (widget.returnAfterLogin) ...[
       const PartnerNote(
@@ -541,29 +569,11 @@ class _IdentityScreenState extends State<IdentityScreen>
         const SizedBox(height: 12),
         Text('Welcome, ${user['name']}'),
       ],
-      if (role == 'DRIVER')
-        OutlinedButton(
-          onPressed: () => Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => DriverScreen(api: widget.api)),
-          ),
-          child: const Text('Driver centre'),
-        ),
       if (role == 'CUSTOMER' && widget.onBrowse != null)
         FilledButton(
           onPressed: busy ? null : widget.onBrowse,
           child: const Text('Browse restaurants'),
         ),
-      if (role == 'RESTAURANT')
-        OutlinedButton(
-          onPressed: busy ? null : () => restaurants(RestaurantView.mine),
-          child: const Text('My restaurants'),
-        ),
-      if (role == 'RESTAURANT') ...[
-        const Text(
-          'Manage your restaurant profiles and approval status in My restaurants.',
-        ),
-      ],
       if (role == 'ADMIN') ...[
         OutlinedButton(
           onPressed: () => Navigator.push(

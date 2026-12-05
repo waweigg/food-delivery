@@ -4,7 +4,7 @@ Implemented on 2026-11-04 using the requested microservice structure. Backend ch
 
 ## User flow
 
-1. Sign in as a customer or restaurant user and open **My restaurants**.
+1. Sign in to the restaurant app. An assigned restaurant opens its dashboard directly; an unassigned restaurant account can choose **Register a restaurant**.
 2. Choose **Register a restaurant**. Enter the business name, pickup address, latitude/longitude, restaurant timezone, opening periods, active state and any temporary closure. Coordinates and timezone must be supplied by the operator; no launch location is assumed.
 3. Submit the application. The restaurant service creates the restaurant, the applicant's membership and a submission event atomically. Status starts as PENDING. The applicant's identity role is not changed.
 4. An admin opens **Restaurant approvals**, reviews the complete profile and pickup location, enters a reason, and approves or suspends it. Every decision creates an approval-history event.

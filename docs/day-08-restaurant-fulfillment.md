@@ -1,6 +1,6 @@
 # Day 8 — Restaurant fulfillment
 
-Approved restaurant members open My restaurants → Open kitchen queue. Only successfully captured payments enter the queue. Each ticket stores the immutable order snapshot, acceptance deadline and preparation estimate.
+Approved restaurant members sign in directly to their restaurant dashboard and its live kitchen queue. Only successfully captured payments enter the queue. Each ticket stores the immutable order snapshot, acceptance deadline and preparation estimate.
 
 The local acceptance window is KITCHEN_ACCEPT_MINUTES=30. Staff accept with a 1–180 minute estimate, move ACCEPTED to PREPARING, then mark READY for pickup. Repeated requests for the current resulting state succeed without creating another event or capture. Other transitions return a conflict. Every queue read and action verifies restaurant membership through the restaurants service.
 

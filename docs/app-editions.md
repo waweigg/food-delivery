@@ -5,8 +5,8 @@ waweigg now builds three separate mobile applications from the shared Flutter so
 | Build flavor | Installed name | Required server role | Entry experience |
 | --- | --- | --- | --- |
 | `customer` | waweigg | CUSTOMER | Restaurant discovery; account and order login |
-| `restaurant` | waweigg Restaurant | RESTAURANT | Restaurant login, profiles, menu and kitchen queue |
-| `delivery` | waweigg Delivery | DRIVER | Delivery login, availability, offers, pickup and PIN completion |
+| `restaurant` | waweigg Restaurant | RESTAURANT | Restaurant login → assigned restaurant dashboard with live orders, menu and profile |
+| `delivery` | waweigg Delivery | DRIVER | Delivery login → own dashboard with online status, order offers and active deliveries |
 
 Admin remains a separate website at the local gateway's `/admin-ui/` path. Admin accounts do not open a mobile dashboard. Customer apps no longer expose restaurant registration or driver applications; partners require an onboarded account with the matching role, managed through the existing development seed/admin workflows.
 
